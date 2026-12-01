@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
 import prisma from "../config/database";
+import { logError } from "../utils/logger";
 
 const router = Router();
 
@@ -20,7 +21,7 @@ router.get("/ready", async (_req: Request, res: Response) => {
             database: "connected",
         });
     } catch (error) {
-        console.error("Verificação de prontidão falhou: banco indisponível.");
+        logError("Falha na verificação de prontidão do banco de dados", error);
 
         return res.status(503).json({
             success: false,

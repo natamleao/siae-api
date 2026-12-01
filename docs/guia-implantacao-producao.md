@@ -27,7 +27,7 @@ Clone o repositório e entre no diretório:
 ```bash
 git clone https://github.com/devsiae-ludi/siae-api.git
 cd siae-api
-````
+```
 
 Confira se o Docker está disponível:
 
@@ -63,14 +63,16 @@ Configure as seguintes variáveis:
 | `EMAIL_PORT`                | Porta do servidor SMTP.                                           |
 | `EMAIL_USER`                | Usuário de autenticação SMTP.                                     |
 | `EMAIL_PASS`                | Senha ou credencial SMTP.                                         |
+| `FRONTEND_URL`              | URL pública do frontend utilizada nos links de recuperação.      |
 | `SEED_ADMIN_EMAIL`          | E-mail do administrador inicial.                                  |
 | `SEED_ADMIN_PASSWORD`       | Senha do administrador inicial.                                   |
 | `SEED_ALUNO_ADMIN_EMAIL`    | E-mail do administrador de alunos inicial.                        |
 | `SEED_ALUNO_ADMIN_PASSWORD` | Senha do administrador de alunos inicial.                         |
+| `SEED_ALUNO_ADMIN_MATRICULA` | Matrícula de seis dígitos do aluno administrador.                 |
 
-**Atenção:** a versão atual de `.env.prod.example` não contém as quatro variáveis `SEED_*`. Elas precisam ser acrescentadas manualmente ao `.env.prod` antes da execução do seed inicial.
+**Atenção:** a versão atual de `.env.prod.example` não contém as cinco variáveis `SEED_*`. Elas precisam ser acrescentadas manualmente ao `.env.prod` antes da execução do seed inicial.
 
-As duas senhas do seed devem possuir entre 8 e 16 caracteres, inclusive. Os dois endereços de e-mail devem ser diferentes.
+As duas senhas do seed devem possuir entre 8 e 16 caracteres, inclusive. Os dois endereços de e-mail devem ser diferentes. A matrícula do aluno administrador deve possuir exatamente seis dígitos.
 
 ### **Cuidados com as variáveis**
 
@@ -155,9 +157,9 @@ O seed inicial cria:
 - Registro de aluno associado ao usuário `ALUNO_ADMIN`;
 - Auxílios iniciais do sistema.
 
-O seed utiliza as quatro variáveis `SEED_*`.
+O seed utiliza as cinco variáveis `SEED_*`, incluindo a matrícula do aluno administrador.
 
-A operação é idempotente para os registros existentes: não duplica os registros nem redefine senhas já cadastradas. Entretanto, se um e-mail já existir com uma permissão diferente da esperada, o seed interromperá a execução.
+A operação verifica a existência das contas administrativas e dos auxílios antes de criá-los. Não redefine senhas de contas já cadastradas. O registro de aluno administrador também só é criado quando ainda não existe um registro associado à conta. Entretanto, se um e-mail já existir com uma permissão diferente da esperada, o seed interromperá a execução.
 
 O seed é uma etapa de inicialização. Não é necessário executá-lo automaticamente a cada reinicialização ou atualização da API.
 
@@ -299,9 +301,9 @@ A configuração de infraestrutura não significa, por si só, que todas as func
 
 Antes de disponibilizar o sistema publicamente, confira especialmente:
 
-1. **URL de recuperação de senha:** o serviço de e-mail atualmente gera um link fixo para `http://localhost:5173`. Ele precisa apontar para o domínio real do frontend.
+1. **URL de recuperação de senha:** o serviço de e-mail utiliza a variável `FRONTEND_URL` para gerar o link de redefinição. Configure-a com a URL pública correta do frontend.
 2. **SMTP:** configure e teste o envio real de e-mails, principalmente o fluxo de recuperação de senha.
-3. **Variáveis do seed:** inclua as quatro variáveis `SEED_*` no arquivo de ambiente de produção antes da inicialização.
+3. **Variáveis do seed:** inclua as cinco variáveis `SEED_*` no arquivo `.env.prod` antes da execução do seed inicial.
 4. **Frontend:** configure a URL da API e as origens CORS para os domínios reais.
 5. **Formulários:** valide os fluxos que ainda não foram integrados à API.
 6. **Infraestrutura:** configure HTTPS, firewall, DNS, backups e monitoramento.

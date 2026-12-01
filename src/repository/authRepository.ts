@@ -24,14 +24,17 @@ export class AuthRepository {
     public static async findAuthByIdentifier(
         identifier: string,
     ): Promise<Auth | null> {
-        const siape = /^\d+$/.test(identifier) ? Number(identifier) : null;
+        const matricula = /^\d{6}$/.test(identifier) ? identifier : null;
+        const siape = /^\d{7}$/.test(identifier) ? Number(identifier) : null;
 
         return prisma.auth.findFirst({
             where: {
                 OR: [
                     { email: identifier },
-                    { aluno: { is: { matricula: identifier } } },
-                    ...(siape !== null && Number.isSafeInteger(siape)
+                    ...(matricula !== null
+                        ? [{ aluno: { is: { matricula } } }]
+                        : []),
+                    ...(siape !== null
                         ? [{ funcionario: { is: { siape } } }]
                         : []),
                 ],

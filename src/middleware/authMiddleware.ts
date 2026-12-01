@@ -84,7 +84,10 @@ export const logout = (req: Request, res: Response): Response => {
 
 }
 export const requireAdmin = (req: AuthRequest, res: Response, next: NextFunction) => {
-    if (req.user?.permissao === Permissao.ADMIN || req.user?.permissao === Permissao.ALUNO_ADMIN) {
+    if (
+        req.user?.permissao === Permissao.ADMIN ||
+        req.user?.permissao === Permissao.ALUNO_ADMIN
+    ) {
         next();
     } else {
         return res.status(403).json({
@@ -97,18 +100,15 @@ export const requireAdmin = (req: AuthRequest, res: Response, next: NextFunction
 export const requireFuncionario = (req: AuthRequest, res: Response, next: NextFunction) => {
     if (
         req.user?.permissao === Permissao.TECNICO ||
-        req.user?.permissao === Permissao.ASSISTENTE ||
-        req.user?.permissao === Permissao.ADMIN ||
-        req.user?.permissao === Permissao.ALUNO_ADMIN
+        req.user?.permissao === Permissao.ASSISTENTE
     ) {
-        next();
-    } else {
-        return res.status(403).json({
-            success: false,
-            message: 'Você não tem permissão para entrar aqui'
-        })
+        return next();
     }
 
+    return res.status(403).json({
+        success: false,
+        message: 'Acesso restrito a técnicos e assistentes.'
+    });
 };
 
 export const requireAluno = (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -124,23 +124,3 @@ export const requireAluno = (req: AuthRequest, res: Response, next: NextFunction
         })
     }
 }
-
-
-
-export const requirePainelAdministrativo = (
-    req: AuthRequest,
-    res: Response,
-    next: NextFunction
-) => {
-    if (
-        req.user?.permissao === Permissao.TECNICO ||
-        req.user?.permissao === Permissao.ASSISTENTE
-    ) {
-        return next();
-    }
-
-    return res.status(403).json({
-        success: false,
-        message: "Acesso restrito a técnicos e assistentes."
-    });
-};

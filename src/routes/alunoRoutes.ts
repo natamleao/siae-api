@@ -51,7 +51,7 @@ const router = Router();
  *                 format: password
  *                 minLength: 8
  *                 maxLength: 16
- *                 pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%&*_-]).{8,16}$'
+ *                 pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%&*_-])[A-Za-z\d!@#$%&*_-]{8,16}$'
  *                 example: Senha123!
  *                 description: Deve conter letra maiúscula, minúscula, número e caractere especial permitido.
  *     responses:

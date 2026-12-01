@@ -34,12 +34,12 @@ export class FuncionarioController {
         if (
             typeof siape !== "number" ||
             !Number.isInteger(siape) ||
-            siape <= 0 ||
-            siape > 2147483647
+            siape < 1000000 ||
+            siape > 9999999
         ) {
             return res.status(400).json({
                 success: false,
-                message: "SIAPE deve ser um número inteiro positivo de até 2147483647"
+                message: "SIAPE deve conter exatamente 7 dígitos e não pode começar com zero."
             });
         }
 

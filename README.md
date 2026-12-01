@@ -58,10 +58,11 @@ Edite o arquivo `.env` e configure principalmente:
 - `CORS_ORIGIN`: origens autorizadas a acessar a API.
 - `SEED_ADMIN_EMAIL` e `SEED_ADMIN_PASSWORD`: credenciais do administrador.
 - `SEED_ALUNO_ADMIN_EMAIL` e `SEED_ALUNO_ADMIN_PASSWORD`: credenciais do aluno administrador.
+- `SEED_ALUNO_ADMIN_MATRICULA`: matrícula de seis dígitos do aluno administrador.
 
-As duas senhas utilizadas pelo seed devem possuir entre 8 e 16 caracteres, inclusive. Utilize e-mails diferentes para as duas contas.
+As duas senhas utilizadas pelo seed devem possuir entre 8 e 16 caracteres, incluindo letras maiúsculas, minúsculas, números e caracteres especiais permitidos (`! @ # $ % & * - _`). Utilize e-mails diferentes para as duas contas.
 
-Configure também as variáveis de e-mail caso precise utilizar o envio de mensagens.
+Para habilitar o envio de e-mails, configure `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER` e `EMAIL_PASS`. A variável `FRONTEND_URL` deve apontar para o endereço do frontend, utilizado nos links de recuperação de senha.
 
 #### 3️⃣ Subir os containers
 
@@ -71,7 +72,7 @@ docker compose up -d --build
 
 Esse comando constrói as imagens e inicia a API e o PostgreSQL.
 
-Durante a inicialização, o container da API executa `pnpm build` para compilar o TypeScript e, em seguida, inicia a aplicação com `node dist/app.js`.
+No ambiente de desenvolvimento, o container utiliza o estágio `development` do Dockerfile. Após gerar o Prisma Client, inicia a aplicação com `pnpm dev`, que executa o servidor em modo de desenvolvimento com recarga automática. A compilação para produção é realizada separadamente pelo estágio `build` do Dockerfile.
 
 #### 4️⃣ Aplicar as migrations
 
@@ -99,15 +100,17 @@ O seed cria os seguintes registros iniciais:
 - Um usuário com permissão `ALUNO_ADMIN` e seu respectivo cadastro de aluno.
 - Quatro auxílios padrão.
 
-O seed exige as quatro variáveis `SEED_*` configuradas no arquivo `.env` e deve ser executado após a aplicação das migrations.
+O seed exige as cinco variáveis `SEED_*` configuradas no arquivo `.env` e deve ser executado após a aplicação das migrations.
 
-O script pode ser executado novamente sem duplicar os registros existentes. Ele também não redefine as senhas de contas já cadastradas.
+A operação verifica a existência das contas administrativas e dos auxílios antes de criá-los. Não redefine senhas de contas já cadastradas. O registro de aluno administrador também só é criado quando ainda não existe um registro associado à conta. Se um e-mail já existir com uma permissão diferente da esperada, o seed interromperá a execução.
 
 #### 6️⃣ Acessar a aplicação
 
 - **API (endereço base):** http://localhost:3000
-- **Verificação de saúde:** http://localhost:3000/health/ready
-- **Swagger:** http://localhost:3000/docs/
+- **Verificação de atividade:** http://localhost:3000/health/live
+- **Verificação de prontidão:** http://localhost:3000/health/ready
+- **Swagger:** http://localhost:3000/docs/ (disponível somente fora de produção)
+- **Especificação OpenAPI:** http://localhost:3000/docs.json (disponível somente fora de produção)
 
 Para abrir o Prisma Studio:
 
@@ -188,7 +191,9 @@ Certifique-se de ter as seguintes ferramentas instaladas em sua máquina:
 
 ### 📚 Documentação Interativa com Swagger (OpenAPI)
 
-A API conta com documentação interativa gerada pelo Swagger, com suporte à autenticação **OAuth2 (Password Flow)** e **Bearer JWT**:
+A API conta com documentação interativa gerada pelo Swagger, com autenticação declarada por **OAuth2 (Password Flow)** e utilização de **Bearer JWT**.
+
+A documentação interativa e a especificação OpenAPI ficam disponíveis somente fora de produção:
 
 👉 **http://localhost:3000/docs/**
 
