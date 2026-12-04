@@ -51,6 +51,10 @@ services:
     env_file:
       - .env
 
+    dns:
+      - 45.90.28.165
+      - 45.90.30.165
+
     command: sh -c "pnpm exec prisma generate && pnpm dev"
 
     restart: unless-stopped
