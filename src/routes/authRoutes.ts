@@ -1,6 +1,10 @@
 import { Router } from "express";
 import { AuthController } from "../controllers/authController";
 import { logout } from "../middleware/authMiddleware";
+import {
+  forgotPasswordLimiter,
+  resetPasswordLimiter,
+} from "../middleware/rateLimitMiddleware";
 
 const router = Router();
 
@@ -125,9 +129,11 @@ router.post("/register", AuthController.register);
  *             schema:
  *               $ref: '#/components/schemas/ApiResponse'
  *       400:
- *         description: Email é obrigatório
+ *         description: Identificador é obrigatório
+ *       429:
+ *         description: Muitas solicitações de recuperação. Tente novamente em 15 minutos.
  */
-router.post("/forgot-password", AuthController.forgotPassword);
+router.post("/forgot-password", forgotPasswordLimiter, AuthController.forgotPassword);
 
 /**
  * @openapi
@@ -150,8 +156,10 @@ router.post("/forgot-password", AuthController.forgotPassword);
  *               $ref: '#/components/schemas/ApiResponse'
  *       400:
  *         description: Token inválido, expirado ou senha curta
+ *       429:
+ *         description: Muitas tentativas de redefinição. Tente novamente em 15 minutos.
  */
-router.post("/reset-password", AuthController.resetPassword);
+router.post("/reset-password", resetPasswordLimiter, AuthController.resetPassword);
 
 /**
  * @openapi

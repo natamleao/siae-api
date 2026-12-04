@@ -67,6 +67,24 @@ export class AuthRepository {
         });
     }
 
+    public static async clearResetToken(
+        id: number,
+        tokenHash: string,
+    ): Promise<boolean> {
+        const result = await prisma.auth.updateMany({
+            where: {
+                id,
+                resetToken: tokenHash,
+            },
+            data: {
+                resetToken: null,
+                resetTokenExpiry: null,
+            },
+        });
+
+        return result.count === 1;
+    }
+
     public static async findAuthByResetToken(
         token: string,
     ): Promise<Auth | null> {
@@ -78,18 +96,25 @@ export class AuthRepository {
         });
     }
 
-    public static async updatePasswordAndClearToken(
+    public static async consumeResetToken(
         userId: number,
+        tokenHash: string,
         newHash: string,
-    ) {
-        return prisma.auth.update({
-            where: { id: userId },
+    ): Promise<boolean> {
+        const result = await prisma.auth.updateMany({
+            where: {
+                id: userId,
+                resetToken: tokenHash,
+                resetTokenExpiry: { gt: new Date() },
+            },
             data: {
                 senha: newHash,
                 resetToken: null,
                 resetTokenExpiry: null,
             },
         });
+
+        return result.count === 1;
     }
 
     public static async createFuncionarioWithAuth(data: RegisterFuncionarioData) {

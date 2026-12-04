@@ -44,15 +44,26 @@ export class AuthService {
         }
 
         const resetToken = crypto.randomBytes(32).toString('hex');
+        const tokenHash = crypto
+            .createHash('sha256')
+            .update(resetToken)
+            .digest('hex');
+
         const resetTokenExpiry = new Date();
         resetTokenExpiry.setMinutes(resetTokenExpiry.getMinutes() + RESET_TOKEN_EXPIRY_MINUTES);
 
-        await AuthRepository.updateResetToken(user.id, resetToken, resetTokenExpiry);
+        await AuthRepository.updateResetToken(user.id, tokenHash, resetTokenExpiry);
 
         try {
             await EmailService.sendResetPasswordEmail(user.email, resetToken);
         } catch (error) {
             logError("Falha ao enviar e-mail de recuperação de senha", error);
+
+            try {
+                await AuthRepository.clearResetToken(user.id, tokenHash);
+            } catch (cleanupError) {
+                logError("Falha ao invalidar token após erro no envio do e-mail", cleanupError);
+            }
         }
 
         return { success: true, message: 'Se o email existir, você receberá um link de recuperação' };
@@ -62,17 +73,35 @@ export class AuthService {
         const { token, newPassword } = data;
 
         if (!validatePassword(newPassword)) {
-            return { success: false, message: 'Senha deve ter de 8 a 16 caracteres, incluindo letra maiúscula, minúscula, número e caractere especial permitido (! @ # $ % & * - _)' };
+            return {
+                success: false,
+                message: 'Senha deve ter de 8 a 16 caracteres, incluindo letra maiúscula, minúscula, número e caractere especial permitido (! @ # $ % & * - _)',
+            };
         }
 
-        const user = await AuthRepository.findAuthByResetToken(token);
+        const tokenHash = crypto
+            .createHash('sha256')
+            .update(token)
+            .digest('hex');
+
+        const user = await AuthRepository.findAuthByResetToken(tokenHash);
+
         if (!user) {
             return { success: false, message: 'Token inválido ou expirado' };
         }
 
         try {
             const hashedPassword = await bcrypt.hash(newPassword, 10);
-            await AuthRepository.updatePasswordAndClearToken(user.id, hashedPassword);
+
+            const consumed = await AuthRepository.consumeResetToken(
+                user.id,
+                tokenHash,
+                hashedPassword,
+            );
+
+            if (!consumed) {
+                return { success: false, message: 'Token inválido ou expirado' };
+            }
 
             return { success: true, message: 'Senha alterada com sucesso' };
         } catch (error: unknown) {

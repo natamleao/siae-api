@@ -179,12 +179,12 @@ const swaggerOptions: swaggerJSDoc.Options = {
         },
         ForgotPasswordInput: {
           type: 'object',
-          required: ['email'],
+          required: ['identifier'],
           properties: {
-            email: {
+            identifier: {
               type: 'string',
-              format: 'email',
-              example: 'usuario@siae.com',
+              description: 'E-mail, matrícula ou SIAPE do usuário',
+              example: 'usuario@alu.ufc.br',
             },
           },
         },
